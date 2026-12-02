@@ -60,6 +60,20 @@ El **precio** no se envía: la app no lo tiene, y así no se pisa el que se defi
 
 ## 3. Instalación
 
+### Instalación automática (recomendada)
+
+Desde la carpeta `odoo/`, un solo paso hace todo lo de los apartados 3.1 a 3.5: levanta Postgres y Odoo, crea la base de datos `gentefit` en español con Contactos y Ventas, configura el administrador y la empresa, genera una clave API de un año, crea el entorno virtual de Python y guarda la configuración en `odoo/.env`.
+
+```bash
+cd odoo
+./instalar.sh          # Windows: instalar.bat   (o: python3 instalar.py)
+./intercambio.sh       # Windows: intercambio.bat → menú del intercambio
+```
+
+Se puede volver a ejecutar: si la base de datos ya existe no la toca y solo renueva la clave API. Los apartados siguientes explican la instalación manual, paso a paso, por si se quiere hacer a mano.
+
+Pruebas unitarias (no necesitan Odoo): `cd odoo && ../.venv/bin/python -m unittest discover -s tests -v`
+
 ### 3.1 Levantar Odoo
 
 ```bash

@@ -110,14 +110,12 @@ Qué hace cada opción y qué resultado da cada fichero de prueba: [docs/product
 ## Intercambio con Odoo (P4)
 
 ```bash
-cd odoo && docker compose up -d                 # Odoo 18 + Postgres 16 en http://localhost:8069
-python3 -m venv ../.venv && source ../.venv/bin/activate && pip install -r requirements.txt
-cp variables.ejemplo .env                       # URL, base de datos, usuario y clave API de Odoo
-set -a; source .env; set +a
-
-python app_a_odoo.py    # último lote de clientes y de actividades → contactos y productos de Odoo
-python odoo_a_app.py    # contactos de Odoo → xml/entrada/clientes_odoo.xml (Demo, opción 6)
+cd odoo
+./instalar.sh        # Windows: instalar.bat. Instala y configura Odoo 18 + Postgres 16, Python y la clave API
+./intercambio.sh     # Windows: intercambio.bat. Menú: ver lotes, cargar un lote en Odoo, traer clientes, parámetros
 ```
+
+También se pueden usar los scripts sueltos: `python app_a_odoo.py [--lote CLI-…]` (app → Odoo) y `python odoo_a_app.py` (Odoo → `xml/entrada/clientes_odoo.xml`, que se importa con la opción 6 de la Demo). Pruebas: `../.venv/bin/python -m unittest discover -s tests -v`.
 
 - Clientes ↔ `res.partner` (el DNI va en la Referencia) y actividades → productos de servicio (`product.template`).
 - Cada exportación de la app queda registrada como lote en `lote_intercambio`.

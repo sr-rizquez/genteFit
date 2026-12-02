@@ -16,7 +16,7 @@ services:
     depends_on:
       - db
     ports:
-      - "8069:8069"
+      - "${ODOO_PORT:-8069}:8069"
     environment:
       HOST: db          # nombre del servicio de Postgres dentro de la red de Compose
       USER: odoo

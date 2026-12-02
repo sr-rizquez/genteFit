@@ -87,10 +87,8 @@ def guardar(arbol, ruta):
         sys.exit(f"ERROR: no se puede escribir {ruta}: {ex}")
 
 
-def main():
-    salida = Path(sys.argv[1]) if len(sys.argv) > 1 else FICHERO_POR_DEFECTO
-    odoo = conectar_o_salir()
-
+def traer_clientes(odoo, salida=FICHERO_POR_DEFECTO):
+    """Genera el XML de clientes de Odoo para la app. Devuelve el número de clientes exportados."""
     # Personas (no empresas) que no son usuarios de Odoo (así quedan fuera el admin, OdooBot...)
     personas = [("is_company", "=", False), ("type", "=", "contact"), ("user_ids", "=", False)]
     contactos = odoo.ejecutar("res.partner", "search_read", personas + [("ref", "!=", False)],
@@ -109,6 +107,12 @@ def main():
     for p in sin_ref:
         print(f"  Sin exportar. {p['name']}: no tiene DNI en 'Referencia interna'.")
     print("Ahora impórtalo en la app: GenteFit.Demo, opción 6, fichero", salida.name)
+    return len(arbol.getroot())
+
+
+def main():
+    salida = Path(sys.argv[1]) if len(sys.argv) > 1 else FICHERO_POR_DEFECTO
+    traer_clientes(conectar_o_salir(), salida)
 
 
 if __name__ == "__main__":

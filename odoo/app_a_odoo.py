@@ -7,6 +7,8 @@ Lee los XML que exporta la app .NET (GenteFit.Demo, opciones 5 y 8) y los pasa a
 Uso:
     python app_a_odoo.py                      # el último clientes_*.xml y el último actividades_*.xml de xml/salida
     python app_a_odoo.py fichero.xml [...]     # uno o varios ficheros concretos
+    python app_a_odoo.py --lote CLI-20261202-185058   # el fichero de un lote concreto
+    python intercambio.py                      # lo mismo, desde un menú
 
 Mapeo de clientes (app -> res.partner):
     @dni                -> ref    (Referencia; es la clave para saber si ya existe)
@@ -50,6 +52,35 @@ def ultimo(patron):
     """El fichero más reciente de xml/salida que cumple el patrón (los nombres llevan fecha y hora)."""
     ficheros = sorted(CARPETA_SALIDA.glob(patron))
     return ficheros[-1] if ficheros else None
+
+
+def listar_lotes(carpeta=CARPETA_SALIDA):
+    """Ficheros exportados por la app, del más reciente al más antiguo, con los datos de su raíz.
+
+    Devuelve dicts con: ruta, tipo (clientes/actividades), lote, exportado, total y error
+    (None si el fichero se puede leer).
+    """
+    lotes = []
+    for ruta in sorted(carpeta.glob("*.xml"), reverse=True):
+        dato = {"ruta": ruta, "tipo": "?", "lote": "-", "exportado": "-", "total": "-", "error": None}
+        try:
+            raiz = leer_xml(ruta)
+            dato.update(tipo=raiz.tag, lote=raiz.get("lote", "-"),
+                        exportado=raiz.get("exportado", "-").replace("T", " "),
+                        total=raiz.get("total", str(len(raiz))))
+        except ValueError as ex:
+            dato["error"] = str(ex)
+        lotes.append(dato)
+    return lotes
+
+
+def fichero_de_lote(codigo, carpeta=CARPETA_SALIDA):
+    """Ruta del fichero de un lote (por su código, p. ej. CLI-20261202-185058) o None."""
+    codigo = codigo.strip().upper()
+    for dato in listar_lotes(carpeta):
+        if dato["lote"].upper() == codigo:
+            return dato["ruta"]
+    return None
 
 
 def leer_xml(ruta):
@@ -164,7 +195,12 @@ def importar(odoo, ruta):
 
 
 def main():
-    if len(sys.argv) > 1:
+    if len(sys.argv) == 3 and sys.argv[1] == "--lote":
+        ruta = fichero_de_lote(sys.argv[2])
+        if not ruta:
+            sys.exit(f"ERROR: no hay ningún fichero del lote {sys.argv[2]} en {CARPETA_SALIDA}.")
+        ficheros = [ruta]
+    elif len(sys.argv) > 1:
         ficheros = [Path(a) for a in sys.argv[1:]]
     else:
         ficheros = [f for f in (ultimo("clientes_*.xml") or ultimo("clientes.xml"),
