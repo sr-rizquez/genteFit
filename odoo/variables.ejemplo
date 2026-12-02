@@ -1,0 +1,7 @@
+# Plantilla de configuración. Cópiala como .env (cp variables.ejemplo .env), pon tus datos
+# y cárgala en la terminal con:  set -a; source .env; set +a
+# El .env NO se sube a Git (está en el .gitignore). Esta plantilla sí, porque no tiene secretos.
+ODOO_URL=http://localhost:8069
+ODOO_DB=gentefit
+ODOO_USER=admin
+ODOO_KEY=pon-aqui-tu-clave-api

@@ -483,3 +483,7 @@ $RECYCLE.BIN/
 
 # Ficheros XML exportados por la demo (cada uno tiene los suyos)
 xml/salida/
+
+# Producto 4: entorno de Python y fichero generado desde Odoo
+.venv/
+xml/entrada/clientes_odoo.xml

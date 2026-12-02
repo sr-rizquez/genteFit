@@ -1,0 +1,29 @@
+# Entorno de Odoo para el Producto 4 de GenteFit (solo para desarrollo en local).
+# Arranque:  docker compose up -d      Parada:  docker compose down
+# Las contraseñas "odoo" son de pruebas: no uséis esta configuración en producción.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  odoo:
+    image: odoo:18
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+    environment:
+      HOST: db          # nombre del servicio de Postgres dentro de la red de Compose
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - odoo-data:/var/lib/odoo
+
+volumes:
+  db-data:
+  odoo-data:
