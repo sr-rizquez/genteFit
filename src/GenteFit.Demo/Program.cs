@@ -1,4 +1,5 @@
 ﻿using GenteFit.Datos;
+using GenteFit.Negocio.Servicios;
 using Microsoft.EntityFrameworkCore;
 using System.Text.RegularExpressions;
 using System.Xml;
@@ -27,9 +28,11 @@ namespace GenteFit.Demo
                         case "2": Baja(context); break;
                         case "3": Consulta(context); break;
                         case "4": Modificacion(context); break;
-                        case "5": ExportarXml(context); break;
+                        case "5": ExportarClientes(context); break;
                         case "6": ImportarXml(context); break;
                         case "7": ProbarErroresBaseDatos(context); break;
+                        case "8": ExportarActividades(context); break;
+                        case "9": VerLotes(context); break;
                         case "0": return;
                         default: MostrarError("Opción no válida."); break;
                     }
@@ -144,40 +147,35 @@ namespace GenteFit.Demo
             MostrarExito($"Cliente {cliente.Nombre} {cliente.Apellidos} (id {cliente.Id}) modificado.");
         }
 
-        // Exporta todos los clientes a xml/salida/clientes.xml, en UTF-8.
-        // XDocument escapa solo los caracteres especiales (&, <, >...), así que acentos y apóstrofes se guardan bien.
-        static void ExportarXml(GenteFitContext context)
+        // Producto 4: la exportación la hace ServicioIntercambio (capa de negocio), que genera
+        // xml/salida/clientes_<lote>.xml y registra el lote en la tabla lote_intercambio.
+        // Después, odoo/app_a_odoo.py pasa ese fichero a Odoo.
+        static void ExportarClientes(GenteFitContext context)
         {
-            var repositorio = new RepositorioEF<Cliente>(context);
-            var clientes = repositorio.Listar();
+            var servicio = new ServicioIntercambio(context);
+            var lote = servicio.ExportarClientes(Path.Combine(CarpetaXml(), "salida"), servicio.IdUsuarioResponsable());
+            MostrarExito($"Lote {lote.Codigo}: exportados {lote.NumRegistros} clientes a xml/{lote.RutaFichero}");
+        }
 
-            var doc = new XDocument(
-                new XDeclaration("1.0", "utf-8", null),
-                new XElement("clientes",
-                    new XAttribute("exportado", DateTime.Now.ToString("s")),
-                    new XAttribute("total", clientes.Count),
-                    clientes.Select(c => new XElement("cliente",
-                        new XAttribute("dni", c.Dni),
-                        new XElement("nombre", c.Nombre),
-                        new XElement("apellidos", c.Apellidos),
-                        new XElement("email", c.Email),
-                        c.Telefono is null ? null : new XElement("telefono", c.Telefono),
-                        new XElement("fechaAlta", c.FechaAlta.ToString("yyyy-MM-dd")),
-                        c.FechaBaja is null ? null : new XElement("fechaBaja", c.FechaBaja.Value.ToString("yyyy-MM-dd")),
-                        new XElement("activo", c.Activo)))));
+        static void ExportarActividades(GenteFitContext context)
+        {
+            var servicio = new ServicioIntercambio(context);
+            var lote = servicio.ExportarActividades(Path.Combine(CarpetaXml(), "salida"), servicio.IdUsuarioResponsable());
+            MostrarExito($"Lote {lote.Codigo}: exportadas {lote.NumRegistros} actividades a xml/{lote.RutaFichero}");
+        }
 
-            string carpeta = Path.Combine(CarpetaXml(), "salida");
-            string ruta = Path.Combine(carpeta, "clientes.xml");
-            try
+        // Muestra los últimos lotes de intercambio registrados
+        static void VerLotes(GenteFitContext context)
+        {
+            var lotes = new ServicioIntercambio(context).UltimosLotes();
+            if (lotes.Count == 0)
             {
-                Directory.CreateDirectory(carpeta);
-                doc.Save(ruta);
+                Console.WriteLine("Todavía no hay ningún lote de intercambio.");
+                return;
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                throw new GenteFitException("X-04", $"No se puede escribir el fichero {ruta}: {ex.Message}");
-            }
-            MostrarExito($"Exportados {clientes.Count} clientes a {ruta}");
+            Console.WriteLine($"{"Código",-20} {"Tipo",-12} {"Generado",-17} {"Reg.",5}  {"Usuario",-12} Fichero");
+            foreach (var l in lotes)
+                Console.WriteLine($"{l.Codigo,-20} {l.Tipo,-12} {l.FechaGeneracion:dd/MM/yyyy HH:mm} {l.NumRegistros,5}  {l.Usuario.NombreUsuario,-12} xml/{l.RutaFichero}");
         }
 
         // Importa clientes de un fichero de xml/entrada.
@@ -445,6 +443,8 @@ namespace GenteFit.Demo
             Escribir(" INTERCAMBIO XML", ConsoleColor.Yellow);
             Console.WriteLine("   5. Exportar clientes a XML");
             Console.WriteLine("   6. Importar clientes desde XML");
+            Console.WriteLine("   8. Exportar actividades a XML");
+            Console.WriteLine("   9. Ver lotes de intercambio");
             Console.WriteLine();
             Escribir(" PRUEBAS", ConsoleColor.Yellow);
             Console.WriteLine("   7. Probar errores de la base de datos");
