@@ -95,7 +95,8 @@ public static class EsquemaIntercambio
             XElement el when el.Parent is null => $"la raíz <{el.Name}> no es válida",
             _ => e.Message
         };
-        return new ErrorEsquema(registro, $"{donde}{quien}{detalle} ({e.Message})");
+        // Solo el texto en castellano: el mensaje técnico del validador (en inglés) no ayuda al usuario
+        return new ErrorEsquema(registro, $"{donde}{quien}{detalle}.");
     }
 
     private static string Identificador(XElement registro) =>

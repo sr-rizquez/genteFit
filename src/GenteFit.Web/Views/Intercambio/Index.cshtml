@@ -28,7 +28,7 @@
 @if (descartados != null)
 {
     <div class="alert alert-warning" role="status">
-        <strong>@descartados.Length @(descartados.Length == 1 ? "registro no cumple" : "registros no cumplen") el esquema y no se han exportado.</strong>
+        <strong>@(descartados.Length == 1 ? "1 registro no cumple el esquema y no se ha exportado." : $"{descartados.Length} registros no cumplen el esquema y no se han exportado.")</strong>
         Corregid sus datos en GenteFit y volved a generar el lote.
         <ul class="mb-0 mt-2">
             @foreach (var motivo in descartados)
@@ -106,9 +106,9 @@ else
             @foreach (var lote in Model.Lotes)
             {
                 <tr>
-                    <td><code>@lote.Codigo</code></td>
+                    <td class="text-nowrap"><code>@lote.Codigo</code></td>
                     <td>@(lote.Tipo == TipoLote.CLIENTES ? "Clientes" : "Actividades")</td>
-                    <td>@lote.FechaGeneracion.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="text-nowrap">@lote.FechaGeneracion.ToString("dd/MM/yyyy HH:mm")</td>
                     <td class="text-end">@lote.NumRegistros</td>
                     <td>@lote.Usuario?.NombreUsuario</td>
                     <td class="small text-muted">@lote.RutaFichero</td>
