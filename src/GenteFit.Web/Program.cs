@@ -26,6 +26,7 @@ builder.Services.AddScoped<ServicioClientes>();
 builder.Services.AddScoped<ServicioActividades>();
 builder.Services.AddScoped<ServicioAutenticacion>();
 builder.Services.AddScoped<ServicioUsuarios>();
+builder.Services.AddScoped<ServicioIntercambio>(); // Producto 4: exportación de lotes para Odoo
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

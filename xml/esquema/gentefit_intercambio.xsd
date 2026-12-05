@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  GenteFit · Producto 4 · Esquema de los ficheros de intercambio con Odoo
+
+  Dos documentos posibles:
+    <clientes>     · lo genera la app (ServicioIntercambio.ExportarClientes) y lo lee odoo/app_a_odoo.py
+                   · lo genera odoo/odoo_a_app.py (origen="odoo") y lo importa la app (Demo, opción 6)
+    <actividades>  · lo genera la app (ServicioIntercambio.ExportarActividades) y lo lee odoo/app_a_odoo.py
+
+  Los límites de longitud son los de las columnas de SQL Server (tablas cliente y actividad),
+  así un fichero válido nunca falla al guardarse por un dato demasiado largo.
+  Los campos que Odoo no conoce (fechaAlta, fechaBaja, activo) son opcionales: así el mismo
+  esquema sirve para los dos sentidos.
+
+  Lo usa la app .NET como recurso incrustado (GenteFit.Negocio/Intercambio/EsquemaIntercambio.cs).
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <!-- ============================== Clientes ============================== -->
+
+  <xs:element name="clientes">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="cliente" type="TipoCliente" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attributeGroup ref="DatosLote"/>
+      <xs:attribute name="lote" type="CodigoLoteClientes"/>
+    </xs:complexType>
+    <!-- Un DNI no puede aparecer dos veces en el mismo fichero -->
+    <xs:unique name="DniUnico">
+      <xs:selector xpath="cliente"/>
+      <xs:field xpath="@dni"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:complexType name="TipoCliente">
+    <xs:sequence>
+      <xs:element name="nombre" type="Texto60"/>
+      <xs:element name="apellidos" type="Texto100"/>
+      <xs:element name="email" type="Email"/>
+      <xs:element name="telefono" type="Telefono" minOccurs="0"/>
+      <xs:element name="fechaAlta" type="xs:date" minOccurs="0"/>
+      <xs:element name="fechaBaja" type="xs:date" minOccurs="0"/>
+      <xs:element name="activo" type="xs:boolean" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="dni" type="Dni" use="required"/>
+  </xs:complexType>
+
+  <!-- ============================== Actividades ============================== -->
+
+  <xs:element name="actividades">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="actividad" type="TipoActividad" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attributeGroup ref="DatosLote"/>
+      <xs:attribute name="lote" type="CodigoLoteActividades"/>
+    </xs:complexType>
+    <xs:unique name="CodigoActividadUnico">
+      <xs:selector xpath="actividad"/>
+      <xs:field xpath="@codigo"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:complexType name="TipoActividad">
+    <xs:sequence>
+      <xs:element name="nombre" type="Texto80"/>
+      <xs:element name="tipo" type="TipoDeActividad"/>
+      <xs:element name="intensidad" type="Intensidad"/>
+      <xs:element name="duracionMinutos" type="Duracion"/>
+      <xs:element name="descripcion" type="Texto500" minOccurs="0"/>
+      <xs:element name="activa" type="xs:boolean" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="codigo" type="CodigoActividad" use="required"/>
+  </xs:complexType>
+
+  <!-- ============================== Cabecera del lote ============================== -->
+
+  <!-- Atributos de la raíz: cuándo se exportó, cuántos registros trae y de dónde viene -->
+  <xs:attributeGroup name="DatosLote">
+    <xs:attribute name="exportado" type="xs:dateTime" use="required"/>
+    <xs:attribute name="total" type="xs:nonNegativeInteger" use="required"/>
+    <xs:attribute name="origen" type="Origen"/>
+  </xs:attributeGroup>
+
+  <xs:simpleType name="CodigoLoteClientes">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="CLI-[0-9]{8}-[0-9]{6}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CodigoLoteActividades">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="ACT-[0-9]{8}-[0-9]{6}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Origen">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="app"/>
+      <xs:enumeration value="odoo"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- ============================== Tipos de los campos ============================== -->
+
+  <!-- DNI (8 cifras y letra) o NIE (X, Y o Z, 7 cifras y letra), en mayúsculas -->
+  <xs:simpleType name="Dni">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9XYZ][0-9]{7}[A-Z]"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Email">
+    <xs:restriction base="xs:string">
+      <xs:maxLength value="150"/>
+      <xs:pattern value="[^@\s]+@[^@\s]+\.[^@\s]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Telefono">
+    <xs:restriction base="xs:string">
+      <xs:maxLength value="15"/>
+      <xs:pattern value="\+?[0-9 ()\-.]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CodigoActividad">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="GF-ACT-[0-9]{4}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Los mismos valores que los enumerados TipoActividad y NivelIntensidad de la app -->
+  <xs:simpleType name="TipoDeActividad">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="BODY_PUMP"/>
+      <xs:enumeration value="BODY_COMBAT"/>
+      <xs:enumeration value="CORE"/>
+      <xs:enumeration value="YOGA"/>
+      <xs:enumeration value="SPINNING"/>
+      <xs:enumeration value="ZUMBA"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Intensidad">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="BAJA"/>
+      <xs:enumeration value="MEDIA"/>
+      <xs:enumeration value="ALTA"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Duracion">
+    <xs:restriction base="xs:positiveInteger">
+      <xs:maxInclusive value="600"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Texto60">
+    <xs:restriction base="TextoNoVacio"><xs:maxLength value="60"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Texto80">
+    <xs:restriction base="TextoNoVacio"><xs:maxLength value="80"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Texto100">
+    <xs:restriction base="TextoNoVacio"><xs:maxLength value="100"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Texto500">
+    <xs:restriction base="xs:string"><xs:maxLength value="500"/></xs:restriction>
+  </xs:simpleType>
+
+  <!-- Al menos un carácter que no sea un espacio -->
+  <xs:simpleType name="TextoNoVacio">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="\s*\S[\s\S]*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+</xs:schema>

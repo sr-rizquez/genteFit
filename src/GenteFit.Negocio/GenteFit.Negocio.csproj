@@ -4,6 +4,12 @@
     <ProjectReference Include="..\GenteFit.Datos\GenteFit.Datos.csproj" />
   </ItemGroup>
 
+  <!-- Producto 4: esquema de los ficheros de intercambio con Odoo (validación al exportar) -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\xml\esquema\gentefit_intercambio.xsd"
+                      LogicalName="GenteFit.Negocio.gentefit_intercambio.xsd" Link="Intercambio\gentefit_intercambio.xsd" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

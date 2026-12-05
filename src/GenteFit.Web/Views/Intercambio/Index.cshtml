@@ -1,0 +1,123 @@
+@model GenteFit.Web.Models.IntercambioViewModel
+@using GenteFit.Datos
+@{
+    ViewData["Title"] = "Intercambio Odoo";
+    var ultimoLote = TempData["UltimoLote"] as int?;
+    var carpetaLote = TempData["CarpetaLote"] as string;
+    var descartados = (TempData["Descartados"] as string)?.Split('\n');
+}
+
+<h1 class="mb-2">Intercambio Odoo</h1>
+<p class="text-muted mb-4">
+    Genera un fichero XML con los clientes o las actividades de GenteFit para cargarlo en el ERP Odoo.
+    Cada fichero es un <strong>lote</strong> con su propio código, y se comprueba con el esquema
+    <code>gentefit_intercambio.xsd</code> antes de guardarlo.
+</p>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success d-flex justify-content-between align-items-center gap-3" role="status">
+        <span>@TempData["Mensaje"]</span>
+        @if (ultimoLote != null)
+        {
+            <a asp-action="Descargar" asp-route-id="@ultimoLote" asp-route-carpeta="@carpetaLote"
+               class="btn btn-sm btn-success text-nowrap">Descargar XML</a>
+        }
+    </div>
+}
+@if (descartados != null)
+{
+    <div class="alert alert-warning" role="status">
+        <strong>@descartados.Length @(descartados.Length == 1 ? "registro no cumple" : "registros no cumplen") el esquema y no se han exportado.</strong>
+        Corregid sus datos en GenteFit y volved a generar el lote.
+        <ul class="mb-0 mt-2">
+            @foreach (var motivo in descartados)
+            {
+                <li>@motivo</li>
+            }
+        </ul>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger" role="alert">@TempData["Error"]</div>
+}
+
+<div class="card mb-5" style="max-width: 760px">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Generar un lote para Odoo</h2>
+        <form asp-action="Exportar" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <fieldset class="mb-3">
+                <legend class="form-label fs-6">Qué se exporta</legend>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" asp-for="Tipo" value="@TipoLote.CLIENTES" id="tipo-clientes" />
+                    <label class="form-check-label" for="tipo-clientes">
+                        <strong>Clientes</strong> <span class="text-muted">· en Odoo pasan a Contactos (el DNI va en «Referencia»)</span>
+                    </label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" asp-for="Tipo" value="@TipoLote.ACTIVIDADES" id="tipo-actividades" />
+                    <label class="form-check-label" for="tipo-actividades">
+                        <strong>Actividades</strong> <span class="text-muted">· en Odoo pasan a productos de tipo servicio (Ventas)</span>
+                    </label>
+                </div>
+                <span asp-validation-for="Tipo" class="text-danger"></span>
+            </fieldset>
+
+            <div class="mb-4">
+                <label asp-for="Carpeta" class="form-label"></label>
+                <input asp-for="Carpeta" class="form-control" />
+                <span asp-validation-for="Carpeta" class="text-danger"></span>
+                <small class="form-text text-muted">
+                    Por defecto, <code>xml/salida</code>: es donde el menú de Python del intercambio busca los lotes.
+                    El nombre del fichero lleva el código del lote, por ejemplo <code>clientes_CLI-20261205-113000.xml</code>.
+                </small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Generar lote</button>
+        </form>
+    </div>
+</div>
+
+<h2 class="h4 mb-3">Últimos lotes</h2>
+@if (Model.Lotes.Count == 0)
+{
+    <p class="text-muted">Todavía no se ha generado ningún lote.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Tipo</th>
+                    <th>Generado</th>
+                    <th class="text-end">Registros</th>
+                    <th>Usuario</th>
+                    <th>Fichero</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var lote in Model.Lotes)
+            {
+                <tr>
+                    <td><code>@lote.Codigo</code></td>
+                    <td>@(lote.Tipo == TipoLote.CLIENTES ? "Clientes" : "Actividades")</td>
+                    <td>@lote.FechaGeneracion.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="text-end">@lote.NumRegistros</td>
+                    <td>@lote.Usuario?.NombreUsuario</td>
+                    <td class="small text-muted">@lote.RutaFichero</td>
+                    <td class="text-end">
+                        <a asp-action="Descargar" asp-route-id="@lote.Id" class="btn btn-sm btn-outline-primary">XML</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

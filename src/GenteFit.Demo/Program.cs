@@ -155,6 +155,7 @@ namespace GenteFit.Demo
             var servicio = new ServicioIntercambio(context);
             var lote = servicio.ExportarClientes(Path.Combine(CarpetaXml(), "salida"), servicio.IdUsuarioResponsable());
             MostrarExito($"Lote {lote.Codigo}: exportados {lote.NumRegistros} clientes a xml/{lote.RutaFichero}");
+            MostrarDescartados(servicio);
         }
 
         static void ExportarActividades(GenteFitContext context)
@@ -162,6 +163,17 @@ namespace GenteFit.Demo
             var servicio = new ServicioIntercambio(context);
             var lote = servicio.ExportarActividades(Path.Combine(CarpetaXml(), "salida"), servicio.IdUsuarioResponsable());
             MostrarExito($"Lote {lote.Codigo}: exportadas {lote.NumRegistros} actividades a xml/{lote.RutaFichero}");
+            MostrarDescartados(servicio);
+        }
+
+        // Registros que no cumplen xml/esquema/gentefit_intercambio.xsd y se han quedado fuera del lote
+        static void MostrarDescartados(ServicioIntercambio servicio)
+        {
+            if (servicio.Descartados.Count == 0)
+                return;
+            Escribir($"   {servicio.Descartados.Count} registros no cumplen el esquema XML y no se han exportado:", ConsoleColor.Yellow);
+            foreach (var motivo in servicio.Descartados)
+                Console.WriteLine($"   - {motivo}");
         }
 
         // Muestra los últimos lotes de intercambio registrados

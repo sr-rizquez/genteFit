@@ -4,6 +4,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Sin GenteFit.Web.exe: la web se arranca siempre con dotnet.exe (firmado por Microsoft).
+         Así funciona en equipos con el Control inteligente de aplicaciones de Windows activado,
+         que bloquea los .exe sin firmar. Para una web no cambia nada más. -->
+    <UseAppHost>false</UseAppHost>
   </PropertyGroup>
 
   <ItemGroup>

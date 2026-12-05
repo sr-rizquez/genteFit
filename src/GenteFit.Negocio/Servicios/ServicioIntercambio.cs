@@ -1,5 +1,6 @@
 ﻿using System.Xml.Linq;
 using GenteFit.Datos;
+using GenteFit.Negocio.Intercambio;
 using Microsoft.EntityFrameworkCore;
 
 namespace GenteFit.Negocio.Servicios;
@@ -18,6 +19,12 @@ public class ServicioIntercambio
     {
         _context = context;
     }
+
+    /// <summary>
+    /// Registros que la última exportación ha dejado fuera porque no cumplen el esquema
+    /// xml/esquema/gentefit_intercambio.xsd (por ejemplo, un DNI mal escrito en la web), con el motivo.
+    /// </summary>
+    public IReadOnlyList<string> Descartados { get; private set; } = [];
 
     /// <summary>Exporta todos los clientes a salida/clientes_CLI-aaaammdd-hhmmss.xml.</summary>
     public LoteIntercambio ExportarClientes(string carpetaSalida, int idUsuario)
@@ -97,13 +104,26 @@ public class ServicioIntercambio
             new XAttribute("lote", codigo),
             new XAttribute("exportado", ahora.ToString("s")),
             new XAttribute("total", numRegistros));
+        var documento = new XDocument(new XDeclaration("1.0", "utf-8", null), raiz);
+
+        // Producto 4: el fichero tiene que cumplir el esquema. Los registros que no lo cumplen
+        // (datos que la web admite pero Odoo no, como un DNI mal escrito) se quitan del lote y se
+        // avisa de cada uno; los demás se exportan. Si falla la raíz, no se exporta nada (X-06).
+        var errores = EsquemaIntercambio.Errores(documento);
+        var malos = errores.Where(e => e.Registro is not null).GroupBy(e => e.Registro!).ToList();
+        foreach (var grupo in malos)
+            grupo.Key.Remove();
+        Descartados = malos.Select(g => g.First().Mensaje).ToList();
+        numRegistros = raiz.Elements().Count();
+        raiz.SetAttributeValue("total", numRegistros);
+        EsquemaIntercambio.Validar(documento, $"{nombre}_{codigo}.xml");
 
         string fichero = $"{nombre}_{codigo}.xml";
         string ruta = Path.Combine(carpetaSalida, fichero);
         try
         {
             Directory.CreateDirectory(carpetaSalida);
-            new XDocument(new XDeclaration("1.0", "utf-8", null), raiz).Save(ruta);
+            documento.Save(ruta);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
