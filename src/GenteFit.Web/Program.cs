@@ -27,9 +27,13 @@ builder.Services.AddScoped<ServicioActividades>();
 builder.Services.AddScoped<ServicioAutenticacion>();
 builder.Services.AddScoped<ServicioUsuarios>();
 builder.Services.AddScoped<ServicioIntercambio>(); // Producto 4: exportación de lotes para Odoo
-// Producto 4: parámetros de conexión con Odoo desde la web (odoo/puente_web.py, buscando hacia arriba)
-builder.Services.AddSingleton(new ServicioPuenteOdoo(
-    ServicioPuenteOdoo.BuscarRaiz(builder.Environment.ContentRootPath)));
+// Producto 4: parámetros de conexión con Odoo desde la web (odoo/puente_web.py, buscando hacia arriba).
+// Con dotnet run se encuentra desde la propia web. Instalada en %LOCALAPPDATA%, el instalador indica la
+// carpeta del proyecto con Intercambio:RaizProyecto (variable Intercambio__RaizProyecto del lanzador).
+string inicioBusqueda = builder.Configuration["Intercambio:RaizProyecto"] is { Length: > 0 } raizConfigurada
+    ? raizConfigurada
+    : builder.Environment.ContentRootPath;
+builder.Services.AddSingleton(new ServicioPuenteOdoo(ServicioPuenteOdoo.BuscarRaiz(inicioBusqueda)));
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

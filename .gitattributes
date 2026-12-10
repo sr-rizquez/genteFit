@@ -1,0 +1,6 @@
+# Los scripts de bash tienen que llevar saltos de línea LF también desde Windows (si no, no arrancan en macOS/Linux)
+*.sh  text eol=lf
+# Los de Windows, CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf

@@ -1,0 +1,32 @@
+﻿GenteFit · Producto 4 · Grupo DevsHub (UOC FP.452, aula P59)
+Robert Rizquez Alicano · Carlos Torras Consolación · Argos Anton Panchón
+
+CONTENIDO
+  Instalacion/   Aplicación web ya compilada y el instalador
+    Instalar GenteFit (Windows).cmd   Doble clic para instalar en Windows
+    instalar.ps1                      Script que usa el anterior
+    instalar.sh                       Instalador para macOS y Linux (bash instalar.sh)
+    GenteFit/                         Aplicación publicada (dotnet publish, Release)
+  Solucion/      Código fuente completo de la rama producto4
+    src/GenteFit.Demo/GenteFit.Demo.slnx   Solución con todos los proyectos .NET
+    src/                              Datos, Negocio, Web, Pruebas, Demo y PruebasOrm
+    odoo/                             Intercambio con Odoo en Python, su instalador y sus pruebas
+    xml/                              Esquema del intercambio (xml/esquema) y carpetas de lotes
+    instalacion/                      Fuentes de los instaladores y el script que genera esta entrega
+    prototipos/, docs/                Trabajo de los productos anteriores
+
+INSTALAR (todo en un solo proceso)
+  Requisitos: runtime de ASP.NET Core 10, SQL Server LocalDB (Windows), Docker Desktop y
+  Python 3.10 o superior. Descomprimid el ZIP entero: la web instalada usa la carpeta Solucion
+  para los lotes y la conexión con Odoo, así que no la mováis después de instalar.
+  1. Instalacion/Instalar GenteFit (Windows).cmd: pide la base de datos y la contraseña del
+     administrador, copia la web, crea la base de datos y deja un acceso directo "GenteFit".
+  2. Al terminar pregunta si instalar también Odoo y el intercambio (Solucion/odoo/instalar.py):
+     levanta Odoo 18 y PostgreSQL en Docker, prepara Python y guarda la conexión.
+  Los detalles y la instalación desde el código están en el Manual de instalación.
+
+COMPILAR Y PROBAR EL CÓDIGO
+  cd Solucion
+  dotnet test src/GenteFit.Pruebas
+  dotnet run --project src/GenteFit.Web
+  cd odoo && ..\.venv\Scripts\python.exe -m unittest discover -s tests   (tras instalar Odoo)
