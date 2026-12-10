@@ -17,17 +17,73 @@ namespace GenteFit.Web.Controllers;
 public class IntercambioController : Controller
 {
     private readonly ServicioIntercambio _servicio;
+    private readonly ServicioPuenteOdoo _odoo;
     private readonly IConfiguration _configuracion;
     private readonly IWebHostEnvironment _entorno;
     private readonly ILogger<IntercambioController> _log;
 
-    public IntercambioController(ServicioIntercambio servicio, IConfiguration configuracion,
+    public IntercambioController(ServicioIntercambio servicio, ServicioPuenteOdoo odoo, IConfiguration configuracion,
         IWebHostEnvironment entorno, ILogger<IntercambioController> log)
     {
         _servicio = servicio;
+        _odoo = odoo;
         _configuracion = configuracion;
         _entorno = entorno;
         _log = log;
+    }
+
+    // ---------- Parámetros de conexión con Odoo (odoo/.env) ----------
+
+    [HttpGet]
+    public IActionResult Parametros()
+    {
+        var r = _odoo.Parametros();
+        if (!r.Ok)
+            TempData["Error"] = r.Error;
+        return View(new ParametrosOdooViewModel
+        {
+            Url = r.Texto("ODOO_URL"),
+            BaseDatos = r.Texto("ODOO_DB"),
+            Usuario = r.Texto("ODOO_USER"),
+            HayClave = r.Si("clave_configurada")
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Parametros(ParametrosOdooViewModel modelo)
+    {
+        if (!modelo.HayClave && string.IsNullOrWhiteSpace(modelo.ClaveNueva))
+            ModelState.AddModelError(nameof(modelo.ClaveNueva), "Todavía no hay ninguna clave guardada: escribe la clave API de Odoo.");
+        if (!ModelState.IsValid)
+            return View(modelo);
+
+        var r = _odoo.GuardarParametros(modelo.Url, modelo.BaseDatos, modelo.Usuario, modelo.ClaveNueva);
+        if (!r.Ok)
+        {
+            ModelState.AddModelError("", r.Error ?? "No se han podido guardar los parámetros.");
+            return View(modelo);
+        }
+
+        _log.LogInformation("Parámetros de Odoo cambiados por {Usuario}: {Url}, base de datos {Bd}",
+            User.Identity?.Name, modelo.Url, modelo.BaseDatos);
+        if (r.Conexion() is string conexion)
+            TempData["Mensaje"] = $"Parámetros guardados. Conexión correcta: {conexion}.";
+        else
+            TempData["Error"] = $"Parámetros guardados, pero no se puede conectar con Odoo. {r.Aviso}";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Probar()
+    {
+        var r = _odoo.ProbarConexion();
+        if (r.Ok && r.Conexion() is string conexion)
+            TempData["Mensaje"] = $"Conexión correcta: {conexion}.";
+        else
+            TempData["Error"] = $"No se puede conectar con Odoo. {r.Error}";
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]

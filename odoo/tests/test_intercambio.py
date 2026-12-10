@@ -3,6 +3,7 @@
 Ejecutar desde la carpeta odoo/:
     ../.venv/bin/python -m unittest discover -s tests -v        (Windows: ..\\.venv\\Scripts\\python.exe ...)
 """
+import json
 import os
 import sys
 import tempfile
@@ -164,6 +165,57 @@ class Configuracion(unittest.TestCase):
         with mock.patch.dict(os.environ, env, clear=True):
             with self.assertRaisesRegex(conexion.ErrorOdoo, "No se puede conectar"):
                 conexion.Odoo()
+
+
+class PuenteWeb(unittest.TestCase):
+    """Lo que usa la pantalla «Parámetros de conexión» de la web (odoo/puente_web.py)."""
+
+    def setUp(self):
+        import puente_web
+        self.puente = puente_web
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = Path(self.tmp.name) / ".env"
+        conexion.guardar_env({"ODOO_URL": "http://localhost:8069", "ODOO_DB": "gentefit",
+                              "ODOO_USER": "admin", "ODOO_KEY": "clave-secreta"}, self.env)
+        parches = [mock.patch.object(conexion, "FICHERO_ENV", self.env),
+                   mock.patch.dict(os.environ, {}, clear=True)]
+        for p in parches:
+            p.start()
+            self.addCleanup(p.stop)
+        self.addCleanup(self.tmp.cleanup)
+
+    def test_parametros_no_devuelve_la_clave(self):
+        r = self.puente.ejecutar("parametros")
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["ODOO_DB"], "gentefit")
+        self.assertTrue(r["clave_configurada"])
+        self.assertNotIn("clave-secreta", json.dumps(r))
+
+    def test_guardar_sin_clave_mantiene_la_anterior(self):
+        datos = json.dumps({"ODOO_URL": "http://otro:8069", "ODOO_DB": "pruebas",
+                            "ODOO_USER": "admin", "ODOO_KEY": ""})
+        with mock.patch.object(self.puente, "_conectar", return_value={"version": "18.0"}):
+            r = self.puente.ejecutar("guardar-parametros", datos)
+        self.assertTrue(r["ok"])
+        guardado = conexion.leer_env(self.env)
+        self.assertEqual(guardado["ODOO_DB"], "pruebas")
+        self.assertEqual(guardado["ODOO_KEY"], "clave-secreta")
+
+    def test_guardar_con_odoo_apagado_guarda_y_avisa(self):
+        datos = json.dumps({"ODOO_URL": "http://127.0.0.1:9", "ODOO_DB": "x", "ODOO_USER": "x"})
+        r = self.puente.ejecutar("guardar-parametros", datos)
+        self.assertTrue(r["ok"])
+        self.assertIsNone(r["conexion"])
+        self.assertIn("No se puede conectar", r["aviso"])
+        self.assertEqual(conexion.leer_env(self.env)["ODOO_URL"], "http://127.0.0.1:9")
+
+    def test_salto_de_linea_rechazado(self):
+        r = self.puente.ejecutar("guardar-parametros", json.dumps({"ODOO_DB": "x\nODOO_KEY=otra"}))
+        self.assertFalse(r["ok"])
+        self.assertEqual(conexion.leer_env(self.env)["ODOO_KEY"], "clave-secreta")
+
+    def test_orden_desconocida(self):
+        self.assertFalse(self.puente.ejecutar("borrar-todo")["ok"])
 
 
 if __name__ == "__main__":
