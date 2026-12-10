@@ -57,6 +57,7 @@ class ActividadAProducto(unittest.TestCase):
         self.assertEqual(v["type"], "service")
         self.assertTrue(v["sale_ok"])
         self.assertFalse(v["purchase_ok"])
+        self.assertEqual(v["list_price"], 0.0)  # las clases van incluidas en la cuota
         self.assertIn("duracionMinutos: 60", v["description_sale"])
         self.assertIn("Estiramientos", v["description_sale"])
 

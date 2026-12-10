@@ -22,6 +22,7 @@ Mapeo de actividades (app -> product.template):
     tipo, intensidad, duracionMinutos, descripcion -> description_sale (texto de venta)
     activa              -> active
     (siempre type=service, se puede vender y no se compra)
+    (precio 0: las clases entran en la cuota del socio; sin él, Odoo pone 1,00 por defecto)
 """
 import sys
 import xmlrpc.client
@@ -129,6 +130,7 @@ def actividad_a_producto(act):
         "type": "service",
         "sale_ok": True,
         "purchase_ok": False,
+        "list_price": 0.0,
         "description_sale": descripcion or False,
         "active": es_verdadero(texto(act, "activa")),
     }

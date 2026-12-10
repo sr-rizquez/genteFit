@@ -38,8 +38,8 @@ def conectar():
 def mostrar_lotes():
     lotes = listar_lotes()
     if not lotes:
-        print(f"\n  No hay ficheros en {CARPETA_SALIDA}. Exporta antes desde la app "
-              "(GenteFit.Demo, opciones 5 y 8).")
+        print(f"\n  No hay ficheros en {CARPETA_SALIDA}. Genera antes un lote en la web: "
+              "Intercambio Odoo › Generar lote.")
         return []
     print(f"\n  {'Nº':>3}  {'Lote':<20} {'Tipo':<12} {'Exportado':<20} {'Reg.':>4}  Fichero")
     for n, l in enumerate(lotes, start=1):
