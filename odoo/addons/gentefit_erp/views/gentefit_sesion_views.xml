@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gentefit_sesion_view_calendar" model="ir.ui.view">
+        <field name="name">gentefit.sesion.calendar</field>
+        <field name="model">gentefit.sesion</field>
+        <field name="arch" type="xml">
+            <calendar date_start="fecha_inicio" date_stop="fecha_fin" color="actividad_id" mode="week"
+                      quick_create="0" event_open_popup="0">
+                <field name="sala_id" filters="1"/>
+                <field name="monitor_id" filters="1"/>
+                <field name="plazas_libres"/>
+                <field name="en_espera"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="gentefit_sesion_view_list" model="ir.ui.view">
+        <field name="name">gentefit.sesion.list</field>
+        <field name="model">gentefit.sesion</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="plazas_libres == 0 and state == 'programada'" decoration-muted="state == 'cancelada'">
+                <field name="fecha_inicio"/>
+                <field name="actividad_id"/>
+                <field name="sala_id"/>
+                <field name="monitor_id"/>
+                <field name="plazas"/>
+                <field name="plazas_ocupadas" string="Ocupadas"/>
+                <field name="plazas_libres" string="Libres"/>
+                <field name="en_espera"/>
+                <field name="ocupacion" widget="progressbar"/>
+                <field name="state" widget="badge" decoration-success="state == 'realizada'" decoration-info="state == 'programada'"/>
+            </list>
+        </field>
+    </record>
+    <record id="gentefit_sesion_view_form" model="ir.ui.view">
+        <field name="name">gentefit.sesion.form</field>
+        <field name="model">gentefit.sesion</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_pasar_lista" type="object" string="Pasar lista" class="btn-primary"
+                            invisible="state == 'cancelada'"/>
+                    <button name="action_marcar_realizada" type="object" string="Marcar como realizada"
+                            invisible="state != 'programada'" groups="gentefit_erp.group_encargado"/>
+                    <button name="action_cancelar" type="object" string="Cancelar sesión"
+                            invisible="state != 'programada'" groups="gentefit_erp.group_encargado"
+                            confirm="Se anularán todas las reservas de la sesión. ¿Seguimos?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="programada,realizada"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Clase">
+                            <field name="actividad_id" readonly="state != 'programada'"/>
+                            <field name="sala_id" readonly="state != 'programada'"/>
+                            <field name="monitor_id"/>
+                        </group>
+                        <group string="Horario y plazas">
+                            <field name="fecha_inicio" readonly="state != 'programada'"/>
+                            <field name="fecha_fin"/>
+                            <field name="plazas" readonly="state != 'programada'"/>
+                            <field name="plazas_libres"/>
+                            <field name="en_espera"/>
+                            <field name="ocupacion" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Reservas" name="reservas">
+                            <field name="reserva_ids" readonly="state != 'programada'"
+                                   context="{'default_sesion_id': id}">
+                                <list editable="bottom" decoration-warning="state == 'espera'" decoration-muted="state == 'cancelada'">
+                                    <field name="partner_id"/>
+                                    <field name="fecha_reserva"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'confirmada'" decoration-warning="state == 'espera'"/>
+                                    <field name="posicion_espera" invisible="state != 'espera'"/>
+                                    <field name="asistencia"/>
+                                    <button name="action_cancelar" type="object" icon="fa-times" title="Cancelar reserva"
+                                            invisible="state == 'cancelada'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="gentefit_sesion_view_search" model="ir.ui.view">
+        <field name="name">gentefit.sesion.search</field>
+        <field name="model">gentefit.sesion</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="actividad_id"/>
+                <field name="monitor_id"/>
+                <field name="sala_id"/>
+                <filter name="programadas" string="Programadas" domain="[('state','=','programada')]"/>
+                <filter name="llenas" string="Completas" domain="[('plazas_libres','=',0), ('state','=','programada')]"/>
+                <filter name="con_espera" string="Con lista de espera" domain="[('en_espera','>',0)]"/>
+                <filter name="mias" string="Mis sesiones" domain="[('monitor_id.user_id','=',uid)]"/>
+                <separator/>
+                <filter name="fecha" string="Fecha" date="fecha_inicio"/>
+                <group expand="0" string="Agrupar por">
+                    <filter name="g_actividad" string="Actividad" context="{'group_by': 'actividad_id'}"/>
+                    <filter name="g_sala" string="Sala" context="{'group_by': 'sala_id'}"/>
+                    <filter name="g_monitor" string="Monitor/a" context="{'group_by': 'monitor_id'}"/>
+                    <filter name="g_dia" string="Día" context="{'group_by': 'fecha_inicio:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="gentefit_sesion_view_pivot" model="ir.ui.view">
+        <field name="name">gentefit.sesion.pivot</field>
+        <field name="model">gentefit.sesion</field>
+        <field name="arch" type="xml">
+            <pivot string="Ocupación">
+                <field name="actividad_id" type="row"/>
+                <field name="fecha_inicio" interval="week" type="col"/>
+                <field name="ocupacion" type="measure"/>
+                <field name="en_espera" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="gentefit_sesion_action" model="ir.actions.act_window">
+        <field name="name">Horario</field>
+        <field name="res_model">gentefit.sesion</field>
+        <field name="view_mode">calendar,list,form,pivot</field>
+        <field name="context">{'search_default_programadas': 1}</field>
+    </record>
+    <record id="gentefit_sesion_action_espera" model="ir.actions.act_window">
+        <field name="name">Sesiones con lista de espera</field>
+        <field name="res_model">gentefit.sesion</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_con_espera': 1}</field>
+    </record>
+</odoo>

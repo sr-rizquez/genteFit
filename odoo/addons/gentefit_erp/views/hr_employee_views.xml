@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_employee_view_form_gentefit" model="ir.ui.view">
+        <field name="name">hr.employee.form.gentefit</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="GenteFit" name="gentefit">
+                    <group>
+                        <field name="es_monitor"/>
+                        <field name="actividad_ids" widget="many2many_tags" invisible="not es_monitor"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="gentefit_monitor_action" model="ir.actions.act_window">
+        <field name="name">Monitores</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('es_monitor','=',True)]</field>
+        <field name="context">{'default_es_monitor': True}</field>
+    </record>
+</odoo>

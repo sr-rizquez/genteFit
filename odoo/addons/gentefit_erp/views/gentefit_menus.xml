@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_gentefit_root" name="GenteFit" sequence="5"
+              web_icon="gentefit_erp,static/description/icon.png"
+              groups="gentefit_erp.group_monitor"/>
+
+    <menuitem id="menu_gentefit_centro" name="Centro" parent="menu_gentefit_root" sequence="10"/>
+    <menuitem id="menu_gentefit_horario" name="Horario" parent="menu_gentefit_centro"
+              action="gentefit_sesion_action" sequence="10"/>
+    <menuitem id="menu_gentefit_reservas" name="Reservas" parent="menu_gentefit_centro"
+              action="gentefit_reserva_action" sequence="20"/>
+    <menuitem id="menu_gentefit_espera" name="Listas de espera" parent="menu_gentefit_centro"
+              action="gentefit_sesion_action_espera" sequence="30"/>
+    <menuitem id="menu_gentefit_socios" name="Socios" parent="menu_gentefit_centro"
+              action="gentefit_socio_action" sequence="40" groups="gentefit_erp.group_recepcion"/>
+
+    <menuitem id="menu_gentefit_catalogo" name="Catálogo" parent="menu_gentefit_root" sequence="20"/>
+    <menuitem id="menu_gentefit_actividades" name="Actividades" parent="menu_gentefit_catalogo"
+              action="gentefit_actividad_action" sequence="10"/>
+    <menuitem id="menu_gentefit_salas" name="Salas" parent="menu_gentefit_catalogo"
+              action="gentefit_sala_action" sequence="20"/>
+    <menuitem id="menu_gentefit_monitores" name="Monitores" parent="menu_gentefit_catalogo"
+              action="gentefit_monitor_action" sequence="30" groups="gentefit_erp.group_encargado"/>
+</odoo>

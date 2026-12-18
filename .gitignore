@@ -487,3 +487,7 @@ xml/salida/
 # Producto 4: entorno de Python y fichero generado desde Odoo
 .venv/
 xml/entrada/clientes_odoo.xml
+
+# Producto 5: módulos OCA que descarga odoo/p5/preparar_p5.py (el módulo propio sí se sube)
+odoo/addons/*
+!odoo/addons/gentefit_erp/

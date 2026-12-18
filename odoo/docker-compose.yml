@@ -1,6 +1,10 @@
-# Entorno de Odoo para el Producto 4 de GenteFit (solo para desarrollo en local).
-# Arranque:  docker compose up -d      Parada:  docker compose down
+# Entorno de Odoo de GenteFit (solo para desarrollo en local).
+# Arranque:  docker compose up -d --build      Parada:  docker compose down
 # Las contraseñas "odoo" son de pruebas: no uséis esta configuración en producción.
+#
+# Producto 5: la imagen se construye desde el Dockerfile (añade unidecode) y la carpeta ./addons
+# (módulo gentefit_erp + módulos OCA que descarga preparar_p5.py) se monta en /mnt/extra-addons,
+# que la imagen oficial ya incluye en su addons_path.
 services:
   db:
     image: postgres:16
@@ -12,7 +16,8 @@ services:
       - db-data:/var/lib/postgresql/data
 
   odoo:
-    image: odoo:18
+    build: .
+    image: gentefit-odoo:18
     depends_on:
       - db
     ports:
@@ -23,6 +28,7 @@ services:
       PASSWORD: odoo
     volumes:
       - odoo-data:/var/lib/odoo
+      - ./addons:/mnt/extra-addons
 
 volumes:
   db-data:

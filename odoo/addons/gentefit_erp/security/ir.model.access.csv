@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sala_monitor,sala monitor,model_gentefit_sala,group_monitor,1,0,0,0
+access_sala_encargado,sala encargado,model_gentefit_sala,group_encargado,1,1,1,1
+access_actividad_monitor,actividad monitor,model_gentefit_actividad,group_monitor,1,0,0,0
+access_actividad_encargado,actividad encargado,model_gentefit_actividad,group_encargado,1,1,1,1
+access_sesion_monitor,sesion monitor,model_gentefit_sesion,group_monitor,1,0,0,0
+access_sesion_encargado,sesion encargado,model_gentefit_sesion,group_encargado,1,1,1,1
+access_reserva_monitor,reserva monitor,model_gentefit_reserva,group_monitor,1,1,0,0
+access_reserva_recepcion,reserva recepcion,model_gentefit_reserva,group_recepcion,1,1,1,0
+access_reserva_encargado,reserva encargado,model_gentefit_reserva,group_encargado,1,1,1,1

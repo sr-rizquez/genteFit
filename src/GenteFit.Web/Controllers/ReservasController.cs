@@ -126,12 +126,15 @@ public class ReservasController : Controller
 
             return RedirectToAction(nameof(Index), new { idCliente = id.Value });
         }
+        // E-01 (reserva duplicada) y E-02 (sesión no disponible) son GenteFitException: se muestran en rojo
+        // con su código. Si la base de datos no responde (BD-01), el error sigue hacia el filtro global.
         catch (Exception ex) when (
             ex is InvalidOperationException ||
             ex is KeyNotFoundException ||
-            ex is ArgumentException)
+            ex is ArgumentException ||
+            ex is GenteFitException and not BaseDatosException { Codigo: "BD-01" })
         {
-            TempData["Error"] = ex.Message;
+            TempData["Error"] = ex is GenteFitException g ? $"[{g.Codigo}] {ex.Message}" : ex.Message;
             return RedirectToAction(nameof(Disponibles), new { idCliente = id.Value });
         }
     }
@@ -165,9 +168,10 @@ public class ReservasController : Controller
         }
         catch (Exception ex) when (
             ex is InvalidOperationException ||
-            ex is KeyNotFoundException)
+            ex is KeyNotFoundException ||
+            ex is GenteFitException and not BaseDatosException { Codigo: "BD-01" })
         {
-            TempData["Error"] = ex.Message;
+            TempData["Error"] = ex is GenteFitException g ? $"[{g.Codigo}] {ex.Message}" : ex.Message;
         }
 
         return RedirectToAction(nameof(Index), new { idCliente = id.Value });
@@ -175,11 +179,13 @@ public class ReservasController : Controller
 
     public IActionResult Estado(int id)
     {
-        var estado = _servicio.VerEstadoSesion(id);
-
-        if (estado == null)
+        try
+        {
+            return View(_servicio.VerEstadoSesion(id));
+        }
+        catch (SesionNoDisponibleException)
+        {
             return NotFound();
-
-        return View(estado);
+        }
     }
 }

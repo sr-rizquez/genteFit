@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Roles de GenteFit, de menos a más permisos. Cada uno incluye al anterior (implied_ids),
+         así Odoo los muestra como un único desplegable en la ficha del usuario. -->
+    <record id="module_category_gentefit" model="ir.module.category">
+        <field name="name">GenteFit</field>
+        <field name="description">Gestión del centro deportivo</field>
+        <field name="sequence">5</field>
+    </record>
+
+    <record id="group_monitor" model="res.groups">
+        <field name="name">Monitor/a</field>
+        <field name="category_id" ref="module_category_gentefit"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Consulta el horario y pasa lista en sus propias sesiones.</field>
+    </record>
+
+    <record id="group_recepcion" model="res.groups">
+        <field name="name">Recepción</field>
+        <field name="category_id" ref="module_category_gentefit"/>
+        <field name="implied_ids" eval="[(4, ref('group_monitor')), (4, ref('sales_team.group_sale_salesman'))]"/>
+        <field name="comment">Altas de clientes, reservas en su nombre y ventas en el mostrador.</field>
+    </record>
+
+    <record id="group_encargado" model="res.groups">
+        <field name="name">Encargado/a</field>
+        <field name="category_id" ref="module_category_gentefit"/>
+        <field name="implied_ids" eval="[(4, ref('group_recepcion')),
+                                         (4, ref('sales_team.group_sale_manager')),
+                                         (4, ref('purchase.group_purchase_user')),
+                                         (4, ref('stock.group_stock_user')),
+                                         (4, ref('hr.group_hr_user'))]"/>
+        <field name="comment">Organiza actividades, horarios, salas y monitores; compras y almacén.</field>
+    </record>
+
+    <record id="group_direccion" model="res.groups">
+        <field name="name">Dirección</field>
+        <field name="category_id" ref="module_category_gentefit"/>
+        <field name="implied_ids" eval="[(4, ref('group_encargado')),
+                                         (4, ref('account.group_account_manager')),
+                                         (4, ref('account.group_account_user')),
+                                         (4, ref('purchase.group_purchase_manager')),
+                                         (4, ref('stock.group_stock_manager')),
+                                         (4, ref('hr.group_hr_manager'))]"/>
+        <field name="comment">Todo lo del centro más contabilidad, compras y personal.</field>
+    </record>
+
+    <!-- El administrador de Odoo entra también con el rol más alto de GenteFit -->
+    <record id="base.user_admin" model="res.users">
+        <field name="groups_id" eval="[(4, ref('group_direccion'))]"/>
+    </record>
+
+    <!-- Un monitor solo puede modificar las reservas (pasar lista) de las sesiones que imparte -->
+    <record id="rule_reserva_monitor" model="ir.rule">
+        <field name="name">Monitor: pasar lista solo en sus sesiones</field>
+        <field name="model_id" ref="model_gentefit_reserva"/>
+        <field name="groups" eval="[(4, ref('group_monitor'))]"/>
+        <field name="domain_force">[('sesion_id.monitor_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_reserva_recepcion" model="ir.rule">
+        <field name="name">Recepción: todas las reservas</field>
+        <field name="model_id" ref="model_gentefit_reserva"/>
+        <field name="groups" eval="[(4, ref('group_recepcion'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+</odoo>

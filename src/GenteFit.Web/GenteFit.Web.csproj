@@ -4,9 +4,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- Sin GenteFit.Web.exe: la web se arranca siempre con dotnet.exe (firmado por Microsoft).
-         Así funciona en equipos con el Control inteligente de aplicaciones de Windows activado,
-         que bloquea los .exe sin firmar. Para una web no cambia nada más. -->
+    <!-- Sin GenteFit.Web.exe: la web se arranca con dotnet.exe (firmado por Microsoft) y no se genera
+         un .exe sin firmar, que es lo primero que bloquea el Control inteligente de aplicaciones de
+         Windows 11. Si ese control también bloquea las DLL, hay que desactivarlo en Seguridad de Windows. -->
     <UseAppHost>false</UseAppHost>
   </PropertyGroup>
 

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Salas y actividades de partida (las mismas que en la app de los productos 1 a 3) -->
+    <record id="sala_ciclo" model="gentefit.sala">
+        <field name="name">Sala Ciclo</field><field name="aforo">16</field>
+        <field name="ubicacion">Planta baja</field><field name="equipamiento">16 bicicletas de spinning</field>
+    </record>
+    <record id="sala_multiusos" model="gentefit.sala">
+        <field name="name">Sala Multiusos</field><field name="aforo">20</field>
+        <field name="ubicacion">Primera planta</field><field name="equipamiento">Barras, discos, steps y equipo de sonido</field>
+    </record>
+    <record id="sala_zen" model="gentefit.sala">
+        <field name="name">Sala Zen</field><field name="aforo">16</field>
+        <field name="ubicacion">Primera planta</field><field name="equipamiento">Esterillas, bloques y cinturones</field>
+    </record>
+
+    <record id="act_body_pump" model="gentefit.actividad">
+        <field name="name">Body Pump</field><field name="codigo">BPUMP</field><field name="tipo">fuerza</field>
+        <field name="intensidad">alta</field><field name="duracion">55</field><field name="color">1</field>
+        <field name="descripcion">Trabajo de fuerza con barra y discos al ritmo de la música.</field>
+    </record>
+    <record id="act_body_combat" model="gentefit.actividad">
+        <field name="name">Body Combat</field><field name="codigo">BCOMBAT</field><field name="tipo">cardio</field>
+        <field name="intensidad">alta</field><field name="duracion">55</field><field name="color">2</field>
+        <field name="descripcion">Movimientos de artes marciales sin contacto.</field>
+    </record>
+    <record id="act_core" model="gentefit.actividad">
+        <field name="name">Core</field><field name="codigo">CORE</field><field name="tipo">fuerza</field>
+        <field name="intensidad">media</field><field name="duracion">30</field><field name="color">3</field>
+        <field name="descripcion">Abdominales, lumbares y estabilidad.</field>
+    </record>
+    <record id="act_yoga" model="gentefit.actividad">
+        <field name="name">Yoga</field><field name="codigo">YOGA</field><field name="tipo">cuerpo_mente</field>
+        <field name="intensidad">baja</field><field name="duracion">60</field><field name="color">4</field>
+        <field name="descripcion">Posturas, respiración y relajación.</field>
+    </record>
+    <record id="act_spinning" model="gentefit.actividad">
+        <field name="name">Spinning</field><field name="codigo">SPIN</field><field name="tipo">cardio</field>
+        <field name="intensidad">alta</field><field name="duracion">45</field><field name="color">5</field>
+        <field name="descripcion">Ciclo indoor por intervalos.</field>
+    </record>
+    <record id="act_zumba" model="gentefit.actividad">
+        <field name="name">Zumba</field><field name="codigo">ZUMBA</field><field name="tipo">baile</field>
+        <field name="intensidad">media</field><field name="duracion">55</field><field name="color">6</field>
+        <field name="descripcion">Baile aeróbico con ritmos latinos.</field>
+    </record>
+</odoo>
